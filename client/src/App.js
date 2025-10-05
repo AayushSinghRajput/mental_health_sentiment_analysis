@@ -6,10 +6,8 @@ function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  // Backend URL
   const BASE_URL = process.env.REACT_APP_BACKEND_URL || "http://localhost:5000";
 
-  // Handle form submission
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
@@ -48,76 +46,99 @@ function App() {
     }
   }
 
-  // Get sentiment color based on label
   const getSentimentColor = (label) => {
-    if (!label) return '#6b7280';
+    if (!label) return '#94a3b8';
     
     switch (label.toLowerCase()) {
-      // Standard sentiment labels
-      case 'positive': return '#10b981'; // Green
-      case 'negative': return '#ef4444'; // Red
-      case 'neutral': return '#6366f1';  // Indigo
-      
-      // Labels from finiteautomata/bertweet-base-sentiment-analysis
-      case 'pos': return '#10b981'; // Green
-      case 'neg': return '#ef4444'; // Red
-      case 'neu': return '#6366f1'; // Indigo
-      
-      // Default fallback
-      default: return '#6b7280';    // Gray
+      case 'positive': 
+      case 'pos': 
+        return '#10b981';
+      case 'negative': 
+      case 'neg': 
+        return '#ef4444';
+      case 'neutral': 
+      case 'neu': 
+        return '#6366f1';
+      default: 
+        return '#94a3b8';
     }
   };
 
-  // The renderPredictions function has been removed and replaced with the bar chart visualization
+  const getSentimentIcon = (label) => {
+    if (!label) return '😐';
+    
+    switch (label.toLowerCase()) {
+      case 'positive': 
+      case 'pos': 
+        return '😊';
+      case 'negative': 
+      case 'neg': 
+        return '😔';
+      case 'neutral': 
+      case 'neu': 
+        return '😐';
+      default: 
+        return '😐';
+    }
+  };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <header style={styles.header}>
-          <h1 style={styles.title}>Mental Health Sentiment Analysis</h1>
-          <p style={styles.subtitle}>
-            Enter text to analyze its emotional tone and sentiment. This tool can help identify 
-            patterns in language that may indicate mental health states.
+    <div className="app">
+      <div className="card">
+        <header className="header">
+          <div className="header-icon">🧠</div>
+          <h1 className="title">Mental Health Sentiment Analysis</h1>
+          <p className="subtitle">
+            Express your thoughts and feelings to analyze emotional tone. 
+            This tool helps identify language patterns that may indicate mental health states.
           </p>
         </header>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.inputContainer}>
-            <label htmlFor="analysis-text" style={styles.label}>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="input-container">
+            <label htmlFor="analysis-text" className="label">
               How are you feeling today?
             </label>
-            <textarea
-              id="analysis-text"
-              placeholder="Express your thoughts and feelings here..."
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={5}
-              style={styles.textarea}
-              disabled={loading}
-              aria-describedby="text-input-help"
-            />
-            <div id="text-input-help" style={styles.helpText}>
-              This analysis is automated and not a substitute for professional care.
+            <div className="textarea-wrapper">
+              <textarea
+                id="analysis-text"
+                placeholder="Share what's on your mind... I've been feeling really stressed about work lately and it's affecting my sleep..."
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={5}
+                className="textarea"
+                disabled={loading}
+                aria-describedby="text-input-help"
+              />
+              <div className="textarea-focus-border"></div>
+            </div>
+            <div id="text-input-help" className="help-text">
+              💡 This analysis is automated and not a substitute for professional care.
             </div>
           </div>
           
-          <div style={styles.buttonGroup}>
+          <div className="button-group">
             <button 
               type="submit" 
-              style={loading ? {...styles.submitButton, ...styles.buttonDisabled} : styles.submitButton}
+              className={`submit-button ${loading ? 'loading' : ''}`}
               disabled={loading}
               aria-busy={loading}
             >
               {loading ? (
                 <>
-                  <span style={styles.spinner} aria-hidden="true"></span>
+                  <span className="spinner"></span>
                   Analyzing...
                 </>
-              ) : "Analyze Sentiment"}
+              ) : (
+                <>
+                  <span className="button-icon">🔍</span>
+                  Analyze Sentiment
+                </>
+              )}
             </button>
             <button
               type="button"
-              style={styles.clearButton}
+              className="clear-button"
               onClick={() => {
                 setText("");
                 setResult(null);
@@ -125,63 +146,96 @@ function App() {
               }}
               disabled={loading}
             >
+              <span className="button-icon">🗑️</span>
               Clear
             </button>
           </div>
         </form>
 
         {error && (
-          <div style={styles.error} role="alert">
-            <svg style={styles.errorIcon} viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-            {error}
+          <div className="error-message" role="alert">
+            <div className="error-icon">⚠️</div>
+            <div className="error-content">
+              <strong>Error:</strong> {error}
+            </div>
           </div>
         )}
 
         {result && (
-          <div style={styles.resultContainer}>
-            <h2 style={styles.resultTitle}>Analysis Results</h2>
+          <div className="result-container">
+            <h2 className="result-title">
+              <span className="result-icon">📊</span>
+              Analysis Results
+            </h2>
             
             {result.topSentiment && (
-              <div style={styles.primaryResult}>
-                <div style={styles.primaryResultHeader}>
-                  <span>Primary sentiment:</span>
-                  <span 
+              <div className="primary-result">
+                <div className="primary-result-header">
+                  <span className="primary-label">Primary Sentiment</span>
+                  <div 
+                    className="sentiment-badge"
                     style={{ 
-                      ...styles.primaryLabel,
-                      color: getSentimentColor(result.topSentiment)
+                      backgroundColor: getSentimentColor(result.topSentiment) + '20',
+                      color: getSentimentColor(result.topSentiment),
+                      borderColor: getSentimentColor(result.topSentiment)
                     }}
                   >
+                    <span className="sentiment-emoji">
+                      {getSentimentIcon(result.topSentiment)}
+                    </span>
                     {result.topSentiment}
-                  </span>
+                  </div>
                 </div>
                 {result.topScore && (
-                  <div style={styles.confidence}>
-                    Confidence: {result.topScore}%
+                  <div className="confidence-meter">
+                    <div className="confidence-header">
+                      <span>Confidence Level</span>
+                      <span className="confidence-value">{result.topScore}%</span>
+                    </div>
+                    <div className="confidence-bar">
+                      <div 
+                        className="confidence-fill"
+                        style={{ 
+                          width: `${result.topScore}%`,
+                          backgroundColor: getSentimentColor(result.topSentiment)
+                        }}
+                      ></div>
+                    </div>
                   </div>
                 )}
               </div>
             )}
             
             {result.sentiments && (
-              <div style={styles.detailedResults}>
-                <h3 style={styles.detailedTitle}>Sentiment Analysis</h3>
-                <div style={styles.barChartContainer}>
+              <div className="detailed-results">
+                <h3 className="detailed-title">Detailed Breakdown</h3>
+                <div className="sentiment-grid">
                   {Object.entries(result.sentiments).map(([label, score]) => {
                     const color = getSentimentColor(label);
+                    const emoji = getSentimentIcon(label);
+                    
                     return (
-                      <div key={label} style={styles.barChartItem}>
-                        <div style={styles.barLabel}>{label}</div>
-                        <div style={styles.barContainer}>
+                      <div key={label} className="sentiment-card">
+                        <div className="sentiment-card-header">
+                          <span className="sentiment-emoji">{emoji}</span>
+                          <span 
+                            className="sentiment-label"
+                            style={{ color }}
+                          >
+                            {label}
+                          </span>
+                        </div>
+                        <div className="sentiment-score">
+                          {score}%
+                        </div>
+                        <div className="sentiment-progress">
                           <div 
-                            style={{
-                              ...styles.barFill,
+                            className="sentiment-progress-fill"
+                            style={{ 
                               width: `${score}%`,
                               backgroundColor: color
                             }}
-                          />
-                          <span style={styles.barValue}>{score}%</span>
+                          ></div>
                         </div>
                       </div>
                     );
@@ -193,285 +247,488 @@ function App() {
         )}
       </div>
 
-      <footer style={styles.footer}>
-        <p>
-          This tool uses AI for sentiment analysis. It is not a substitute for professional mental health care.
-          If you're struggling, please reach out to a mental health professional.
-        </p>
+      <footer className="footer">
+        <div className="footer-content">
+          <div className="footer-icon">💙</div>
+          <p>
+            This tool uses AI for sentiment analysis. It is not a substitute for professional mental health care.
+            If you're struggling, please reach out to a mental health professional or call a helpline.
+          </p>
+        </div>
       </footer>
+
+      <style jsx>{`
+        .app {
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: #1f2937;
+        }
+
+        .card {
+          width: 100%;
+          max-width: 800px;
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(10px);
+          padding: 2.5rem;
+          border-radius: 24px;
+          box-shadow: 
+            0 20px 40px rgba(0, 0, 0, 0.1),
+            0 0 0 1px rgba(255, 255, 255, 0.2);
+          margin-bottom: 2rem;
+          transition: all 0.3s ease;
+        }
+
+        .card:hover {
+          transform: translateY(-2px);
+          box-shadow: 
+            0 25px 50px rgba(0, 0, 0, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.3);
+        }
+
+        .header {
+          text-align: center;
+          margin-bottom: 2.5rem;
+        }
+
+        .header-icon {
+          font-size: 3rem;
+          margin-bottom: 1rem;
+          display: block;
+        }
+
+        .title {
+          margin: 0 0 1rem 0;
+          font-size: 2.25rem;
+          font-weight: 800;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .subtitle {
+          margin: 0;
+          color: #6b7280;
+          font-size: 1.1rem;
+          line-height: 1.6;
+          max-width: 600px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .form {
+          width: 100%;
+        }
+
+        .input-container {
+          margin-bottom: 2rem;
+        }
+
+        .label {
+          display: block;
+          margin-bottom: 0.75rem;
+          font-weight: 600;
+          color: #374151;
+          font-size: 1.1rem;
+        }
+
+        .textarea-wrapper {
+          position: relative;
+          margin-bottom: 0.5rem;
+          margin-right:2rem;
+        }
+
+        .textarea {
+          width: 100%;
+          padding: 1.25rem;
+          border-radius: 16px;
+          border: 2px solid #e5e7eb;
+          font-size: 1rem;
+          resize: vertical;
+          min-height: 140px;
+          transition: all 0.3s ease;
+          font-family: inherit;
+          background: #ffffff;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .textarea:focus {
+          outline: none;
+          border-color: #667eea;
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea:disabled {
+          background-color: #f9fafb;
+          cursor: not-allowed;
+        }
+
+        .help-text {
+          font-size: 0.9rem;
+          color: #6b7280;
+          margin-top: 0.5rem;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .button-group {
+          display: flex;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+
+        .submit-button {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 1rem 2rem;
+          border-radius: 16px;
+          border: none;
+          cursor: pointer;
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: #ffffff;
+          font-weight: 600;
+          font-size: 1rem;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .submit-button:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-button:active:not(:disabled) {
+          transform: translateY(0);
+        }
+
+        .submit-button.loading {
+          background: #9ca3af;
+          box-shadow: 0 4px 12px rgba(156, 163, 175, 0.3);
+        }
+
+        .submit-button:disabled {
+          cursor: not-allowed;
+        }
+
+        .clear-button {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 1rem 2rem;
+          border-radius: 16px;
+          border: 2px solid #e5e7eb;
+          cursor: pointer;
+          background: transparent;
+          color: #6b7280;
+          font-weight: 600;
+          font-size: 1rem;
+          transition: all 0.3s ease;
+        }
+
+        .clear-button:hover:not(:disabled) {
+          background: #f3f4f6;
+          border-color: #d1d5db;
+          transform: translateY(-1px);
+        }
+
+        .button-icon {
+          font-size: 1.1rem;
+        }
+
+        .spinner {
+          width: 18px;
+          height: 18px;
+          border: 2px solid transparent;
+          border-top: 2px solid #ffffff;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.75rem;
+          margin-top: 1.5rem;
+          padding: 1.25rem;
+          border-radius: 16px;
+          background: #fef2f2;
+          color: #dc2626;
+          border: 1px solid #fecaca;
+          animation: slideIn 0.3s ease;
+        }
+
+        .error-icon {
+          font-size: 1.25rem;
+          flex-shrink: 0;
+          margin-top: 0.1rem;
+        }
+
+        .error-content {
+          flex: 1;
+        }
+
+        .result-container {
+          margin-top: 2.5rem;
+          padding: 2rem;
+          border-radius: 20px;
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border: 1px solid #e2e8f0;
+          animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .result-title {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          margin: 0 0 1.5rem 0;
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: #1e293b;
+        }
+
+        .result-icon {
+          font-size: 1.75rem;
+        }
+
+        .primary-result {
+          margin-bottom: 2rem;
+          padding: 1.5rem;
+          border-radius: 16px;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .primary-result-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 1rem;
+          font-weight: 600;
+          color: #374151;
+        }
+
+        .primary-label {
+          font-size: 1.1rem;
+        }
+
+        .sentiment-badge {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.75rem 1.25rem;
+          border-radius: 50px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          border: 2px solid;
+          transition: all 0.3s ease;
+        }
+
+        .sentiment-emoji {
+          font-size: 1.25rem;
+        }
+
+        .confidence-meter {
+          margin-top: 1rem;
+        }
+
+        .confidence-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 0.5rem;
+          font-weight: 500;
+          color: #64748b;
+        }
+
+        .confidence-value {
+          font-weight: 600;
+          color: #1e293b;
+        }
+
+        .confidence-bar {
+          width: 100%;
+          height: 8px;
+          border-radius: 4px;
+          background: #e2e8f0;
+          overflow: hidden;
+        }
+
+        .confidence-fill {
+          height: 100%;
+          border-radius: 4px;
+          transition: width 1s ease-in-out;
+          animation: fillAnimation 1s ease-in-out;
+        }
+
+        @keyframes fillAnimation {
+          from { width: 0%; }
+        }
+
+        .detailed-results {
+          margin-bottom: 1.5rem;
+        }
+
+        .detailed-title {
+          margin: 0 0 1.5rem 0;
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: #374151;
+        }
+
+        .sentiment-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 1rem;
+        }
+
+        .sentiment-card {
+          padding: 1.5rem;
+          border-radius: 16px;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .sentiment-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sentiment-card-header {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 1rem;
+        }
+
+        .sentiment-label {
+          font-weight: 600;
+          font-size: 1.1rem;
+          text-transform: capitalize;
+        }
+
+        .sentiment-score {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: #1e293b;
+          margin-bottom: 0.75rem;
+        }
+
+        .sentiment-progress {
+          width: 100%;
+          height: 6px;
+          border-radius: 3px;
+          background: #f1f5f9;
+          overflow: hidden;
+        }
+
+        .sentiment-progress-fill {
+          height: 100%;
+          border-radius: 3px;
+          transition: width 1s ease-in-out;
+          animation: fillAnimation 1s ease-in-out;
+        }
+
+        .footer {
+          text-align: center;
+          max-width: 600px;
+          color: rgba(255, 255, 255, 0.9);
+          font-size: 0.9rem;
+          line-height: 1.6;
+        }
+
+        .footer-content {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          background: rgba(255, 255, 255, 0.1);
+          backdrop-filter: blur(10px);
+          padding: 1.5rem;
+          border-radius: 16px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-icon {
+          font-size: 1.5rem;
+          flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+          .card {
+            padding: 1.5rem;
+          }
+          
+          .title {
+            font-size: 1.75rem;
+          }
+          
+          .button-group {
+            flex-direction: column;
+          }
+          
+          .submit-button, .clear-button {
+            justify-content: center;
+          }
+          
+          .sentiment-grid {
+            grid-template-columns: 1fr;
+          }
+          
+          .primary-result-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .app {
+            padding: 1rem;
+          }
+          
+          .card {
+            padding: 1.25rem;
+          }
+          
+          .title {
+            font-size: 1.5rem;
+          }
+          
+          .result-container {
+            padding: 1.5rem;
+          }
+        }
+      `}</style>
     </div>
   );
 }
-
-// ---------- Styles ----------
-const styles = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "20px",
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif",
-    background: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)",
-    color: "#1f2937",
-  },
-  card: {
-    width: "100%",
-    maxWidth: "800px",
-    background: "#ffffff",
-    padding: "2rem",
-    borderRadius: "16px",
-    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.05), 0 5px 10px rgba(0, 0, 0, 0.05)",
-    marginBottom: "2rem",
-  },
-  header: {
-    textAlign: "center",
-    marginBottom: "2rem",
-  },
-  title: {
-    margin: "0 0 0.5rem 0",
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1e40af",
-  },
-  subtitle: {
-    margin: "0",
-    color: "#6b7280",
-    fontSize: "1rem",
-    lineHeight: "1.5",
-  },
-  form: {
-    width: "100%",
-  },
-  inputContainer: {
-    marginBottom: "1.5rem",
-  },
-  label: {
-    display: "block",
-    marginBottom: "0.5rem",
-    fontWeight: "500",
-    color: "#374151",
-  },
-  textarea: {
-    width: "100%",
-    padding: "1rem",
-    borderRadius: "12px",
-    border: "2px solid #e5e7eb",
-    fontSize: "1rem",
-    resize: "vertical",
-    minHeight: "120px",
-    transition: "all 0.2s ease",
-    fontFamily: "inherit",
-  },
-  helpText: {
-    fontSize: "0.875rem",
-    color: "#6b7280",
-    marginTop: "0.5rem",
-  },
-  buttonGroup: {
-    display: "flex",
-    gap: "0.75rem",
-    flexWrap: "wrap",
-  },
-  submitButton: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.75rem 1.5rem",
-    borderRadius: "12px",
-    border: "none",
-    cursor: "pointer",
-    background: "#3b82f6",
-    color: "#ffffff",
-    fontWeight: "600",
-    fontSize: "1rem",
-    transition: "all 0.2s ease",
-  },
-  buttonDisabled: {
-    background: "#93c5fd",
-    cursor: "not-allowed",
-  },
-  clearButton: {
-    padding: "0.75rem 1.5rem",
-    borderRadius: "12px",
-    border: "2px solid #e5e7eb",
-    cursor: "pointer",
-    background: "transparent",
-    color: "#6b7280",
-    fontWeight: "600",
-    fontSize: "1rem",
-    transition: "all 0.2s ease",
-  },
-  spinner: {
-    width: "16px",
-    height: "16px",
-    border: "2px solid transparent",
-    borderTop: "2px solid #ffffff",
-    borderRadius: "50%",
-    animation: "spin 1s linear infinite",
-  },
-  error: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    marginTop: "1rem",
-    padding: "1rem",
-    borderRadius: "12px",
-    background: "#fee2e2",
-    color: "#b91c1c",
-    fontWeight: "500",
-  },
-  errorIcon: {
-    width: "20px",
-    height: "20px",
-    flexShrink: "0",
-  },
-  resultContainer: {
-    marginTop: "2rem",
-    padding: "1.5rem",
-    borderRadius: "12px",
-    background: "#f8fafc",
-    border: "1px solid #e2e8f0",
-  },
-  resultTitle: {
-    margin: "0 0 1rem 0",
-    fontSize: "1.5rem",
-    fontWeight: "600",
-    color: "#1e293b",
-  },
-  primaryResult: {
-    marginBottom: "1.5rem",
-    padding: "1rem",
-    borderRadius: "8px",
-    background: "#ffffff",
-    border: "1px solid #e2e8f0",
-  },
-  primaryResultHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "0.5rem",
-    fontWeight: "500",
-  },
-  primaryLabel: {
-    fontSize: "1.125rem",
-    fontWeight: "600",
-  },
-  confidence: {
-    color: "#64748b",
-    fontSize: "0.875rem",
-  },
-  detailedResults: {
-    marginBottom: "1.5rem",
-  },
-  detailedTitle: {
-    margin: "0 0 1rem 0",
-    fontSize: "1.125rem",
-    fontWeight: "600",
-    color: "#374151",
-  },
-  predictionsContainer: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.75rem",
-  },
-  predictionItem: {
-    padding: "0.75rem",
-    borderRadius: "8px",
-    background: "#ffffff",
-    border: "1px solid #e2e8f0",
-  },
-  predictionHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "0.5rem",
-  },
-  score: {
-    fontWeight: "600",
-    color: "#1e293b",
-  },
-  progressBar: {
-    width: "100%",
-    height: "8px",
-    borderRadius: "4px",
-    background: "#e2e8f0",
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: "4px",
-    transition: "width 0.3s ease",
-  },
-  rawDetails: {
-    marginTop: "1rem",
-    borderRadius: "8px",
-    overflow: "hidden",
-  },
-  rawSummary: {
-    padding: "0.75rem",
-    background: "#e2e8f0",
-    cursor: "pointer",
-    fontWeight: "500",
-    listStyle: "none", // Remove default arrow
-  },
-  rawPre: {
-    margin: "0",
-    padding: "1rem",
-    background: "#1e293b",
-    color: "#e2e8f0",
-    fontSize: "0.875rem",
-    borderRadius: "0 0 8px 8px",
-    overflow: "auto",
-    maxHeight: "300px",
-  },
-  // Bar chart styles for sentiment visualization
-  barChartContainer: {
-    marginTop: "1rem",
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  },
-  barChartItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: "1rem",
-  },
-  barLabel: {
-    minWidth: "80px",
-    fontWeight: "500",
-    color: "#374151",
-  },
-  barContainer: {
-    flex: 1,
-    height: "24px",
-    backgroundColor: "#f3f4f6",
-    borderRadius: "12px",
-    overflow: "hidden",
-    position: "relative",
-  },
-  barFill: {
-    height: "100%",
-    transition: "width 0.6s ease",
-  },
-  barValue: {
-    position: "absolute",
-    right: "10px",
-    top: "50%",
-    transform: "translateY(-50%)",
-    fontWeight: "600",
-    fontSize: "0.875rem",
-    color: "#fff",
-    mixBlendMode: "difference",
-  },
-  footer: {
-    textAlign: "center",
-    maxWidth: "600px",
-    color: "#64748b",
-    fontSize: "0.875rem",
-    lineHeight: "1.5",
-  },
-};
 
 export default App;
